@@ -29,5 +29,13 @@ pipeline{
                 }
             }
         }
+        stage('Build Image'){
+            steps{
+                script{
+                    echo 'building docker image for the first time using Jenkins Pipeline Job'
+                    sh "docker build -t ${REGISTRY}:1.0"
+                }
+            }
+        }
     }
 }
