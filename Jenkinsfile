@@ -38,12 +38,19 @@ pipeline{
                 }
             }
         }
-        stage('Push'){
-            steps{
-                script{
-                    withCredentials([usernamePassword(credentialId: 'docker-hub', usernameVariable:'USER', passwordVariable:'PASS')]){
-                        sh "echo $PASS | docker login : -u $USER --password-stdin"
-                        sh "docker push ${REGISTRY}:${env.IMAGE_NAME} "
+        stage('Push') {
+            steps {
+                script {
+                    withCredentials([usernamePassword(
+                        credentialId: 'docker-hub',
+                        usernameVariable: 'USER',
+                        passwordVariable: 'PASS'
+                    )]) {
+                        // login to Docker Hub
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
+
+                        // push Docker image
+                        sh "docker push ${REGISTRY}:${env.IMAGE_NAME}"
                     }
                 }
             }
