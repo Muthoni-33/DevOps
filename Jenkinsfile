@@ -34,6 +34,7 @@ pipeline{
                 script{
                     echo 'building docker image for the first time using Jenkins Pipeline Job'
                     sh "docker --version"
+                    sh 'docker build -t java-demo:1.0 .'
                 }
             }
         }
