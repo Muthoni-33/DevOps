@@ -74,7 +74,7 @@ pipeline{
                         git config user.email "jenkins@gmail.com"
 
                         git add .
-                        git commit -m "version bump ${BUILD_NUMBER}" || echo "No changes to commit"
+                        git commit -m "version bump ${BUILD_NUMBER} [skip ci]" || echo "No changes to commit"
                         git remote set-url origin https://$USER:$PASS@gitlab.com/Wamenju/maven-app.git
                         git push origin HEAD:main
                         """
