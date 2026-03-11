@@ -12,18 +12,6 @@ pipeline{
         booleanParam(name: 'Test', defaultValue: true, description:'Tick to test')
     }
     stages{
-        stage('Init'){
-            steps{
-                script{
-                    sh """mvn build-helper:parsed-version versions:set \
-                    -DnewVersion=\${parsedVersion.majorVersion}.\${parsedVersion.minorVersion}.\${parsedVersion.nextIncrementalVersion} \
-                    versions:commit"""
-                    def matcher = readFile('pom.xml') =~ /<version>(.+)<\/version>/
-                    def version = matcher[0][1]
-                    env.IMAGE_NAME= "${version}-${env.BUILD_NUMBER}"
-                }
-            }
-        }
         stage('Test'){
             when {
                 expression{params.Test}
