@@ -42,7 +42,7 @@ pipeline{
             steps{
                 script{
                     withCredentials([usernamePassword(credentialsId: 'docker-hub', usernameVariable:'USER', passwordVariable:'PASS')]){
-                        sh "echo $PASS | docker login : -u $USER --password-stdin"
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
                         sh "docker push ${REGISTRY}:${env.IMAGE_NAME} "
                     }
                 }
