@@ -6,12 +6,24 @@ pipeline{
         git 'git'
     }
     environment{
-        REGISTRY="my-registry"
+        REGISTRY="wamenju/maitho"
     }
     parameters{
         booleanParam(name: 'Test', defaultValue: true, description:'Tick to test')
     }
     stages{
+        stage('Init'){
+            steps{
+                script{
+                    sh 'mvn build-helper:parsed-version versions:set \
+                    -DnewVersion=${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.nextIncrementalVersion} \
+                    versions:commit'
+                    def matcher = readFile('pom.xml') =~ /<version>(.+)</version>/
+                    def version = matcher[0][1]
+                    env.IMAGE_NAME= ${version}-${env.BUILD_NUMBER}
+                }
+            }
+        }
         stage('Test'){
             when {
                 expression{params.Test}
@@ -34,7 +46,14 @@ pipeline{
                 script{
                     echo 'building docker image for the first time using Jenkins Pipeline Job'
                     sh "docker --version"
-                    sh 'docker build -t java-demo:1.0 .'
+                    sh "docker build -t ${REGISTRY}:${env.IMAGE_NAME} ."
+                }
+            }
+        }
+        stage('Push'){
+            steps{
+                script{
+                    sh "docker push ${REGISTRY}:${env.IMAGE_NAME} "
                 }
             }
         }
