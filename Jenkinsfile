@@ -1,0 +1,16 @@
+#!/usr/bin/env groovy
+pipeline{
+    agent any
+    environment{
+        REGISTRY="my-registry"
+    }
+    stages{
+        stage('Build'){
+            steps{
+                script{
+                    sh 'mvn clean package'
+                }
+            }
+        }
+    }
+}
