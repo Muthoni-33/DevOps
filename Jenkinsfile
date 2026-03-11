@@ -65,5 +65,22 @@ pipeline{
 				}
 			}
 		}
+		stage('Git Commit'){
+            steps{
+                script{
+                    withCredentials([usernamePassword(credentialsId: 'gitlab-cred', usernameVariable:'USER', passwordVariable:'PASS')]){
+                        sh """
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@gmail.com"
+
+                        git add .
+                        git commit -m "version bump ${BUILD_NUMBER}" || echo "No changes to commit"
+                        git remote set-url origin https://$USER:$PASS@gitlab.com/Wamenju/maven-app.git
+                        git push origin HEAD:main
+                        """
+                    }
+                }
+            }
+        }
 	}
 }
