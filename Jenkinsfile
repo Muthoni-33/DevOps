@@ -13,12 +13,15 @@ pipeline{
     }
     stages{
         stage('Test'){
-                    steps{
-                        script{
-                            sh 'mvn clean test'
-                        }
-                    }
+            when {
+                expression{params.Test}
+            }
+            steps{
+                script{
+                    sh 'mvn clean test'
                 }
+            }
+        }
         stage('Build'){
             steps{
                 script{
