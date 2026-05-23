@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-set
+
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: demo-set
+      version: v1 # In case there is the use of the Green/Blue Update strategy
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 3
+  template:
+    metadata:
+      labels:
+        app: demo-set
+        version: v1
+    spec:
+      containers:
+        - name: cont01
+          image: registry/latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: Secret
+                  key: Username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: Secret
+                  key: PASSWORD
+          resources:
+            requests:
+              cpu: 200m
+              storage: 250Mi
+            limit:
+              cpu: 500m
+              storage: 500Mi
+          startupProbe:
+            httpGet:
+              path: /Health/start
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /Health/ready
+              port: 80
+            periodSeconds: 5
+            timeoutSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /Health/live
+              port: 80
+            periodSeconds: 5
+            timeoutSeconds: 20
+          volumeMounts:
+            - name : Storage
+              mountPath: /data
+      volumeClaimTemplates:
+        - metadata:
+            name: Storage
+          spec:
+            capacity:
+              request:
+                storage: 10Gi
+            accessModes:
+              - ReadWriteOnce
+            storageClassName: fts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-service-set
+
+spec:
+  ClusterIp: none
+  selector:
+    app: demo-set
+  ports:
+    - protocol: TCP
+      port: 8089
+      targetPort: 80
+

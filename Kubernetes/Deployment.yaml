@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: demo
+      version: v1 # In case there is the use of the Green/Blue Update strategy
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 3
+  template:
+    metadata:
+      labels:
+        app: demo
+    spec:
+      containers:
+        - name: cont1
+          image: registry/latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: Secret
+                  key: Username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: Secret
+                  key: PASSWORD
+          resources:
+            requests:
+              cpu: 200m
+              storage: 250Mi
+            limit:
+              cpu: 500m
+              storage: 500Mi
+          startupProbe:
+            httpGet:
+              path: /Health/start
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /Health/ready
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /Health/live
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 20
+          volumeMounts:
+            - name : Storage
+              mountPath: /data
+      volumes:
+        - name: Storage
+          persistentVolumeClaim:
+            claimName: pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-service
+
+spec:
+  type: ClusterIp
+  selector:
+    app: demo
+  ports:
+    - protocol: TCP
+      port: 8088
+      targetPort: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: demo-sec
+spec:
+  podSelector:
+    matchLabels:
+      app: demo
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            app: gateway
+
+      ports:
+        - protocol: TCP
+          port: 8080

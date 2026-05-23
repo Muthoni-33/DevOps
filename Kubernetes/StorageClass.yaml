@@ -1,0 +1,10 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fts
+spec:
+  provisioner: ebs.csi.aws.com
+  accessModes:
+    - ReadWriteOnce
+  reclaimPolicy: Retain
+  volumeBindingMode: waitForFirstConsumer
